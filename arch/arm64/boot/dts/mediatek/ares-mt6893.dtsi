@@ -106,6 +106,8 @@ this file is only for attribution of ares
 
 //WL2866D start
 &i2c4 {
+	#address-cells = <1>;
+	#size-cells = <0>;
 	wl2866d1_pm:willsemi,ldo@28 {
 		compatible = "willsemi,wl2866d1";
 		reg = <0x28>;/*slave address*/
@@ -174,6 +176,8 @@ this file is only for attribution of ares
 };
 
 &i2c7 {
+	#address-cells = <1>;
+	#size-cells = <0>;
 	wl2866d2_pm:willsemi,ldo@28 {
 		compatible = "willsemi,wl2866d2";
 		reg = <0x28>;/*slave address*/
@@ -405,7 +409,7 @@ this file is only for attribution of ares
 		pins_cmd_dat {
 			pinmux = <PINMUX_GPIO16__FUNC_GPIO16>;
 			slew-rate = <0>;
-			bias-pull-up = <1>;
+			bias-pull-up;
 		};
 	};
 
@@ -413,7 +417,7 @@ this file is only for attribution of ares
 		pins_cmd_dat {
 			pinmux = <PINMUX_GPIO16__FUNC_GPIO16>;
 			slew-rate = <0>;
-			bias-pull-up = <1>;
+			bias-pull-up;
 		};
 	};
 
@@ -422,7 +426,7 @@ this file is only for attribution of ares
 		pins_cmd_dat {
 			pinmux = <PINMUX_GPIO19__FUNC_GPIO19>;
 			slew-rate = <0>;
-			bias-pull-up = <1>;
+			bias-pull-up;
 		};
 	};
 
@@ -430,7 +434,7 @@ this file is only for attribution of ares
 		pins_cmd_dat {
 			pinmux = <PINMUX_GPIO19__FUNC_GPIO19>;
 			slew-rate = <0>;
-			bias-pull-up = <1>;
+			bias-pull-up;
 		};
 	};
 
@@ -439,7 +443,7 @@ this file is only for attribution of ares
 		pins_cmd_dat {
 			pinmux = <PINMUX_GPIO110__FUNC_GPIO110>;
 			slew-rate = <0>;
-			bias-pull-up = <1>;
+			bias-pull-up;
 			input-enable;
 		};
 	};
@@ -448,7 +452,7 @@ this file is only for attribution of ares
 		pins_cmd_dat {
 			pinmux = <PINMUX_GPIO110__FUNC_GPIO110>;
 			slew-rate = <0>;
-			bias-pull-up = <1>;
+			bias-pull-up;
 			input-enable;
 		};
 	};
@@ -475,7 +479,7 @@ this file is only for attribution of ares
 		pins_cmd_dat {
 			pinmux = <PINMUX_GPIO205__FUNC_SDA0>;
 			slew-rate = <0>;
-			bias-pull-up = <1>;
+			bias-pull-up;
 			input-enable;
 		};
 	};
@@ -493,7 +497,7 @@ this file is only for attribution of ares
 		pins_cmd_dat {
 			pinmux = <PINMUX_GPIO204__FUNC_SCL0>;
 			slew-rate = <0>;
-			bias-pull-up = <1>;
+			bias-pull-up;
 			input-enable;
 		};
 	};
@@ -509,6 +513,8 @@ this file is only for attribution of ares
 };
 
 &i2c0 {
+	#address-cells = <1>;
+	#size-cells = <0>;
 	/* before p1.1 lot1 */
 	clock-frequency = <100000>;
 	bq27z561_i2c0@55 {
@@ -557,9 +563,11 @@ this file is only for attribution of ares
 };
 
 &i2c9 {
+	#address-cells = <1>;
+	#size-cells = <0>;
 	clock-frequency = <400000>;
 	/* after p1.1 lot1 */
-	bq27z561_i2c9@55 {
+	bq27z561_i2c9: bq27z561_i2c9@55 {
 		compatible = "ti,bq27z561_i2c9";
 		reg = <0x55>;
 		bq,ignore-digest-debug;
@@ -632,6 +640,8 @@ this file is only for attribution of ares
 };
 
 &i2c11 {
+	#address-cells = <1>;
+	#size-cells = <0>;
 	clock-frequency = <400000>;
 	bq2597x-slave@66 {
 		compatible = "ti,bq2597x-slave";
@@ -771,6 +781,8 @@ this file is only for attribution of ares
 /* DISPSYS GPIO standardization end */
 
 &i2c11 {
+	#address-cells = <1>;
+	#size-cells = <0>;
 	clock-frequency = <400000>;
 	aw2028@65 {
 		compatible = "awinic, aw2028_i2c";
@@ -846,4 +858,143 @@ this file is only for attribution of ares
 };
 
 
+#include <dt-bindings/phy/phy.h>
 #include "ares/cust.dtsi"
+
+&usb0phy {
+	/*
+	 * Values of the stock dtbo (MIUI build). The 4.14 source had only
+	 * u2_enhance 2 / u2_discth 11; the shipped dtbo carries these five.
+	 */
+	usb_phy_tuning {
+		compatible = "mediatek,phy_tuning";
+		u2_enhance  = <3>;
+		u2_discth  = <15>;
+		u2_intr_cal = <18>;
+		u2_term_ref = <6>;
+		u2_vrt_ref = <6>;
+	};
+};
+
+//WL2866D start
+
+/*
+ * The agate SSPM firmware is the 4.14 one (QoS 2.0, stock dtb: "mediatek,qos-2.0" with
+ * only the 0x11bb00 SRAM). It has no QoS share SRAM, so tell mtk_qos to use the
+ * legacy v1 layout instead of failing on the missing second reg.
+ */
+&qos {
+	legacy-support-v1;
+};
+
+/*
+ * Secure video path on GenieZone MTEE, as in 4.14 (CONFIG_MTK_SEC_VIDEO_PATH_SUPPORT and
+ * CONFIG_MTK_SVP_ON_MTEE_SUPPORT; the agate GZ firmware registered MTEE_SVP and MTEE_WFD).
+ * The 6.12 trusted memory driver looks these nodes up by name, as in the MTK board dts
+ * files; without them it skips the SVP and WFD regions. The board also enables the
+ * matching dma-buf heaps (mtk_svp_region, mtk_wfd_region), which mt6893.dtsi leaves
+ * disabled. The SVP region is the 4.14 size: 384 MB plus the 128 MB PROT region fill the
+ * 512 MB SSMR CMA area (the 6.12 mt6893.dtsi has 256 MB, about 20 4K frames).
+ */
+&mtee_svp {
+	MTEE {
+		compatible = "mediatek,mtk_svp_on_mtee_support";
+	};
+
+	SecureVideoPath {
+		compatible = "mediatek,mtk_sec_video_path_support";
+	};
+};
+
+&memory_ssmr_features {
+	svp-region-based-size = <0 0x18000000>;
+};
+
+&mtkheap_region_svp {
+	status = "okay";
+};
+
+&mtkheap_region_wfd {
+	status = "okay";
+};
+
+/*
+ * Volume up is keypad key 0 and volume down is key 1, as in the stock
+ * dtbo (mediatek,kpd-hw-init-map). The power key and the PMIC home key
+ * (also volume up) come from the mt6359keys node of the stock dtbo.
+ */
+&keypad {
+	mediatek,hw-init-map = <115 114 0 0 0 0 0 0 0 0 0 0 0
+				0 0 0 0 0 0 0 0 0 0 0 0 0 0
+				0 0 0 0 0 0 0 0 0 0 0 0 0 0
+				0 0 0 0 0 0 0 0 0 0 0 0 0 0
+				0 0 0 0 0 0 0 0 0 0 0 0 0 0
+				0 0 0>;
+};
+
+/*
+ * Audio 1.8 V. The stock DT describes it as a fixed regulator, so the stock
+ * kernel can never switch it off; keep it on until the audio drivers claim it.
+ */
+&mt6359p_vaud18_reg {
+	regulator-always-on;
+};
+
+/* MT6360 LDO1 (VMC) is always-on in the stock DT. */
+&mt_pmic_vmc_ldo_reg {
+	regulator-always-on;
+};
+
+/*
+ * Display backlight as in the stock DT: an 11-bit DCS 0x51 level, mapped
+ * 1:1 to the panel.
+ *
+ * The OPLUS "apollo" brightness reporting has no counterpart here. With it
+ * the driver reads the level back from its unset report (0) at registration
+ * and writes that to the panel, which blanks the LK logo until the first
+ * brightness change. Without it the driver leaves the level set by the LK
+ * alone until userspace writes one.
+ */
+&mtk_leds {
+	compatible = "mediatek,disp-leds";
+
+	backlight {
+		max-brightness = <2047>;
+		max-hw-brightness = <2047>;
+		default-state = "on";
+		apollo-state = "disable";
+	};
+};
+
+/*
+ * Wi-Fi firmware flavor. The stock firmware of the Xiaomi 11T is the "a"
+ * flavor (soc3_0_*_1a_1*.bin, nothing else in the firmware paths), which the
+ * stock 4.14 Wi-Fi driver loaded. The 6.12 gen4m driver reads the flavor from
+ * its own node ("flavor-bin"), and mt6893.dtsi sets it only for Bluetooth;
+ * MTK sets it on both nodes for mt6895.
+ */
+&wifi {
+	flavor-bin = "a";
+};
+
+/*
+ * The charger type comes from xmusb350 through the Xiaomi charger supply;
+ * the MT6360 does no BC1.2 on this phone.
+ */
+&extcon_usb {
+	charger = <&mt_charger>;
+};
+
+/* XMUSB350 PHY link (6.12 charger drivers switch D+/D- through USB2 PHY) */
+&i2c0 {
+	xmusb350-charger@35 {
+		phys = <&u2port0 PHY_TYPE_USB2>;
+		phy-names = "usb2-phy";
+		usb = <&ssusb>;
+	};
+};
+
+/* The charger manager takes the battery data from the BQ27Z561 fuel gauge */
+&pdc {
+	gauge = <&bq27z561_i2c9>;
+};
