@@ -10,7 +10,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  */
-&mt6359p_vcamio_reg {
+&mt_pmic_vcamio_ldo_reg {
 	regulator-default-on = <1>; /* 0:skip, 1: off, 2:on */
 	status = "okay";
 };
@@ -451,10 +451,10 @@
 	};
 };
 &kd_camera_hw1 {
-	cam0_vcamio-supply = <&mt6359p_vcamio_reg>;
-	cam1_vcamio-supply = <&mt6359p_vcamio_reg>;
+	cam0_vcamio-supply = <&mt_pmic_vcamio_ldo_reg>;
+	cam1_vcamio-supply = <&mt_pmic_vcamio_ldo_reg>;
 	cam2_vcamio-supply = <&mt_pmic_vtp_ldo_reg>;
-	cam3_vcamio-supply = <&mt6359p_vcamio_reg>;
+	cam3_vcamio-supply = <&mt_pmic_vcamio_ldo_reg>;
 
 	cam0_vcamd-supply = <&wl2866d1_dvdd1>;
 	cam0_vcama-supply = <&wl2866d1_avdd1>;
@@ -628,31 +628,3 @@
 	status = "okay";
 };
 /* CAMERA AF end */
-
-#include <dt-bindings/memory/mt6893-larb-port.h>
-
-/*
- * ion_legacy: the 4.14 camera HAL asks ION for IOVAs of ports no 6.12 node
- * lists in its iommus: the camera raw input L13 MRAWI and the CCU ports L22
- * and L23 (measured on 4.14). The IOMMU enables a port only once a device
- * listing it attaches, and a device joins one domain, so one node per domain.
- * The two MM IOMMUs share their page tables. L13 is in the domain of cam_mem
- * and takes its IOVA window.
- */
-&{/soc} {
-	ion-legacy-l13 {
-		compatible = "mediatek,ion-legacy-iommu";
-		dma-ranges = <0x2 0x0 0x2 0x0 0x1 0x0>;
-		iommus = <&iommu1 M4U_PORT_L13_CAM_MRAWI_MDP>;
-	};
-
-	ion-legacy-l22 {
-		compatible = "mediatek,ion-legacy-iommu";
-		iommus = <&iommu0 M4U_PORT_L22_CCU_DISP>;
-	};
-
-	ion-legacy-l23 {
-		compatible = "mediatek,ion-legacy-iommu";
-		iommus = <&iommu1 M4U_PORT_L23_CCU_MDP>;
-	};
-};
