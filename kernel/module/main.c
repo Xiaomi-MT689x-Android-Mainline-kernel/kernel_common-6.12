@@ -3518,6 +3518,8 @@ static int load_module(struct load_info *info, const char __user *uargs,
 
 	module_deallocate(mod, info);
  free_copy:
+	pr_err("module %s: load failed (%ld)\n",
+	       info->name ? info->name : "?", err);
 	/*
 	 * The info->len is always set. We distinguish between
 	 * failures once the proper module was allocated and
