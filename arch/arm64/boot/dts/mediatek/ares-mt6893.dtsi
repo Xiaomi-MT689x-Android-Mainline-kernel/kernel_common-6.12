@@ -861,4 +861,14 @@ this file is only for attribution of ares
 #include <dt-bindings/phy/phy.h>
 #include "ares/cust.dtsi"
 
+/*
+ * The MT6360 does no BC1.2 on ares: the charger type comes from xmusb350
+ * through the Xiaomi charger supply, as on agate.
+ */
+&extcon_usb {
+	charger = <&mt_charger>;
+};
 
+&mt6360_typec {
+	charger = <&mt_charger>;
+};
