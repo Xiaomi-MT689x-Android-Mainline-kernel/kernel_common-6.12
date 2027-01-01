@@ -782,7 +782,8 @@ SYSCALL_DEFINE4(reboot, int, magic1, int, magic2, unsigned int, cmd,
 			break;
 		}
 		buffer[sizeof(buffer) - 1] = '\0';
-
+		pr_emerg("reboot by pid %d (%s): cmd=%s\n",
+	         current->pid, current->comm, buffer);
 		kernel_restart(buffer);
 		break;
 
